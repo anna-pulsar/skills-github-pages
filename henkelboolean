@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henkel TRAC searches: noise exclusions | Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Pulsar brand: navy #182141, blue #0058D6, orange #EE7241, light #F6F7FB, line #DDE2EE, pale blue #E4E9F4
+   Headings Surt Semibold (Inter fallback), body Inter, booleans JetBrains Mono on navy */
+:root{color-scheme:light;--navy:#182141;--blue:#0058D6;--orange:#EE7241;--orange-d:#C2491D;--peach:#FFF1EA;--bg:#FFFFFF;--soft:#F6F7FB;--ink:#182141;--mute:#4A5470;--line:#DDE2EE;--pale:#E4E9F4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Surt Semibold",Inter,Arial,sans-serif;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{font-size:18px;color:var(--mute);max-width:64ch}
+.lede b{color:var(--ink)}
+a{color:var(--blue)}
+.hero{background:var(--navy);color:#F6F7FB;position:relative;overflow:hidden}
+.hero .wrap{position:relative}
+.hero .logo{width:150px;height:auto;filter:invert(1);display:block;margin-bottom:clamp(28px,4vw,48px)}
+.hero .star{position:absolute;right:0;top:0;width:clamp(56px,8vw,96px);height:auto}
+.hero .eyebrow{font-size:15px;font-weight:600;color:#F49A75;margin:0 0 10px}
+.hero h1{max-width:26ch;color:#F6F7FB}
+.hero .lede{color:#C9D2E6}
+.hero .lede b{color:#FFFFFF}
+.meta{display:flex;flex-wrap:wrap;gap:12px 56px;margin-top:28px}
+.meta div{display:flex;flex-direction:column}
+.meta span{font-size:13px;color:#C9D2E6}
+.meta strong{font-size:16px}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap;background:#FFFFFF}
+nav.scroll a{flex:none;color:var(--mute);text-decoration:none;font-weight:600}
+nav.scroll a:hover{color:var(--blue)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.first{grid-template-columns:minmax(0,1fr)}}
+.bars{background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:20px 20px 14px}
+.bars h2{font-size:19px;margin-bottom:4px}
+.bars .sub{font-size:13px;color:var(--mute);margin-bottom:14px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:12px 0}
+.row .lab{font-size:14px;line-height:1.25;font-weight:600}
+.row .lab small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.track{height:22px;background:var(--pale);border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--orange)}
+.val{font:600 15px/1 Inter,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.alt{background:var(--soft)}
+.code{position:relative;margin:12px 0 18px}
+.code pre{background:var(--navy);color:#F6F7FB;border:0;border-radius:10px;padding:16px;margin:0;font:13.5px/1.55 "JetBrains Mono","Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.code .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;font-size:13px;color:var(--mute);font-weight:600;flex-wrap:wrap}
+button.copy{font:600 14px Inter,sans-serif;background:var(--blue);color:#FFFFFF;border:0;border-radius:6px;padding:0 16px;min-height:40px;cursor:pointer}
+button.copy:hover{background:#0047AD}
+button.copy:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button.copy.ok{background:var(--navy)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 36px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:4px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--navy);background:var(--pale);border-radius:4px;padding:2px 8px;margin:0 6px 4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+code{font:13.5px "JetBrains Mono","Courier New",monospace;background:var(--pale);color:var(--navy);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+.callout{background:var(--peach);border-left:4px solid var(--orange);border-radius:6px;padding:12px 16px}
+footer{background:var(--navy);color:#C9D2E6;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer img{width:96px;filter:invert(1)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em;text-align:start}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mute);font-size:12px}.row{grid-template-columns:6.5em minmax(0,1fr) 3.8em}}
+@media print{nav.scroll{display:none}.code pre{max-height:none}button.copy{display:none}.band{break-inside:avoid-page}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <img class="star" src="data:image/png;base64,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" alt="">
+    <img class="logo" src="data:image/png;base64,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" alt="Pulsar">
+    <p class="eyebrow">TRAC search review</p>
+    <h1>Cutting promo and paid-influencer noise from the Henkel searches</h1>
+    <p class="lede">A paste-ready exclusion block for any Henkel search, plus brand-by-brand fixes for all eight brand and competitor searches. The biggest wins come from tightening loose keywords: <b>"Suavecito"</b> (Spanish for "soft") is about <b>4 in 5</b> got2b posts, bare <b>#Gain</b> and <b>#Tide</b> fill about two-thirds of Persil, and <b>"Dial Gold"</b> pulls in watch listings.</p>
+    <div class="meta">
+      <div><span>Prepared for</span><strong>Mediabrands US, Henkel team</strong></div>
+      <div><span>Prepared by</span><strong>Pulsar</strong></div>
+      <div><span>Data reviewed</span><strong>Nov 27 – Dec 3, 2026</strong></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#findings">Findings</a>
+  <a href="#generic">Generic exclusion</a>
+  <a href="#got2b">got2b</a>
+  <a href="#softscrub">Soft Scrub</a>
+  <a href="#snuggle">Snuggle</a>
+  <a href="#persil">Persil</a>
+  <a href="#schwarzkopf">Schwarzkopf</a>
+  <a href="#dial">Dial</a>
+  <a href="#all">all free clear</a>
+  <a href="#combat">Combat</a>
+  <a href="#setup">Setup fixes</a>
+  <a href="#testing">Checking results</a>
+</nav>
+
+<section class="band" id="findings">
+  <div class="wrap first">
+    <div>
+      <h2>Promo noise is real, but loose keywords are the bigger leak</h2>
+      <p>Deal posts, coupons, affiliate links and paid creator spots appear in every search, from under 1% of got2b to almost half of Snuggle. The generic block below removes most of it and can be pasted into any new search. It uses standard operators only, so historic data stays available.</p>
+      <p>In three searches, though, a single loose keyword brings in far more irrelevant posts than all the promotions put together. Fixing those keywords is the first step.</p>
+      <p class="note">Based on the eight Henkel searches in Mediabrands US, with feeds sampled for Nov 27 – Dec 3, 2026 (Black Friday week).</p>
+    </div>
+    <div class="bars" role="figure" aria-label="Share of noise per sampled search">
+      <h2>How much of each search is noise</h2>
+      <div class="sub">Last 7 days, from TRAC feed filters and manual samples</div>
+      <div id="bars"></div>
+      <div class="key"><span><i style="background:var(--orange)"></i>noise</span><span><i style="background:var(--pale)"></i>everything else</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="generic">
+  <div class="wrap">
+    <h2>Generic exclusion for any Henkel search</h2>
+    <p>Paste this after the search's existing <code>AND NOT (...)</code> group. It uses only standard operators: no wildcards, NEAR or <code>!</code>, so historic data stays available. It adds about 2,200 characters. Each search is currently about 1,200–2,900 characters, so with the brand fixes the full revised searches come to about 3,700–5,400, well within the TRAC limit of roughly 7,000–9,000.</p>
+    <div class="code">
+      <div class="bar"><span>Full version: paid creators, affiliates, coupons, retail deals, giveaways, deal sites</span><button class="copy" data-t="g1">Copy</button></div>
+      <pre id="g1">AND NOT ("#ad" OR "#ads" OR "#sponsored" OR "#partner" OR "#paidpartner" OR "#paidpartnership" OR "#brandpartner" OR "#gifted" OR "#prpackage" OR "#affiliate" OR "#commissionsearned" OR "#walmartpartner" OR "#targetpartner" OR "#amazonpartner" OR "#ugccreator" OR "#amazonfinds" OR "#founditonamazon" OR "#amazonmusthaves" OR "#tiktokshop" OR "#tiktokmademebuyit" OR "#ltkunder50" OR "#liketkit" OR "paid partnership" OR "paid partner" OR "sponsored by" OR "post sponsored" OR "sponsored post" OR "in partnership with" OR "gifted by" OR "PR package" OR "as an Amazon Associate" OR "qualifying purchases" OR "affiliate link" OR "affiliate links" OR "earn a commission" OR "earn commission" OR "may earn a commission" OR "collect a share of sales" OR "commissions earned" OR "link in bio" OR "link in my bio" OR "shop my link" OR "Amazon storefront" OR "Amzn storefront" OR "my storefront" OR "coupon" OR "coupons" OR "couponing" OR "#couponing" OR "couponer" OR "coupon code" OR "promo code" OR "discount code" OR "use code" OR "use my code" OR "clip the coupon" OR "digital coupon" OR "ExtraBucks" OR "Register Rewards" OR "Subscribe & Save" OR "Subscribe and Save" OR "Sub&Save" OR "BOGO" OR "B1G1" OR "B1G1F" OR "buy one get one" OR "buy 1 get 1" OR "buy 1 take 1" OR "price drop" OR "price error" OR "price errors" OR "lowest price" OR "flash deal" OR "flash sale" OR "deal alert" OR "hot deal" OR "daily deals" OR "deals of the day" OR "stock up deal" OR "stock-up deal" OR "on sale for" OR "now on sale" OR "retails for" OR "deal scenario" OR "weekly ad" OR "ad match" OR "Black Friday deal" OR "Black Friday deals" OR "Cyber Monday deal" OR "Cyber Monday deals" OR "Prime Day deal" OR "Prime Big Deal Days" OR "giveaway" OR "giveaways" OR "#giveaway" OR "enter to win" OR "chance to win" OR "sweepstakes" OR "DM to order" OR "DM for price" OR "taking orders" OR "bundle deal" OR "wholesale price")
+AND NOT SITE(slickdeals.net) AND NOT SITE(dealnews.com) AND NOT SITE(retailmenot.com) AND NOT SITE(hip2save.com) AND NOT SITE(thekrazycouponlady.com) AND NOT SITE(iheartpublix.com) AND NOT SITE(southernsavers.com) AND NOT SITE(bensbargains.com) AND NOT SITE(brickseek.com) AND NOT SITE(couponmom.com)</pre>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="code">
+          <div class="bar"><span>Lite version (~460 characters), for when a long search is rejected on save</span><button class="copy" data-t="g2">Copy</button></div>
+          <pre id="g2">AND NOT ("#ad" OR "#sponsored" OR "#partner" OR "#gifted" OR "#affiliate" OR "paid partnership" OR "sponsored by" OR "as an Amazon Associate" OR "affiliate link" OR "earn a commission" OR "link in bio" OR "coupon" OR "coupons" OR "couponing" OR "promo code" OR "discount code" OR "use code" OR "ExtraBucks" OR "BOGO" OR "B1G1" OR "buy one get one" OR "price drop" OR "deal alert" OR "on sale for" OR "retails for" OR "giveaway" OR "enter to win" OR "sweepstakes")</pre>
+        </div>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>Optional add-on: corporate and finance news (not promo, but seen in Soft Scrub and Snuggle)</span><button class="copy" data-t="g3">Copy</button></div>
+          <pre id="g3">AND NOT ("NASDAQ" OR "NYSE" OR "stockholders" OR "shareholders" OR "10-Q" OR "10-K" OR "earnings call" OR "earnings per share" OR "Business Wire" OR "PR Newswire" OR "GlobeNewswire")</pre>
+        </div>
+      </div>
+    </div>
+    <h3>What this deliberately doesn't do</h3>
+    <ul>
+      <li><b>No "% off" or "$" terms.</b> TRAC drops symbols when it reads a post, so <code>"% off"</code> would act like a bare <code>"off"</code> and wipe out huge numbers of relevant posts.</li>
+      <li><b>No bare "sale", "deal" or "ad".</b> They would remove "not a big deal", "for sale near me" and conversations about the brands' own TV ads. The block only uses phrases that point to a promotion.</li>
+      <li><b>No "money maker".</b> It's couponing slang, but Color Wow (Schwarzkopf search) sells a "Money Makers" kit and "Money Mist", so the term would remove real product talk.</li>
+      <li><b>"AD |" creator disclosures aren't caught</b>, because only the hashtag form can be matched safely. Hide those creators in the UI if they keep appearing.</li>
+      <li><b>Trade-offs to know about:</b> "coupon" and "giveaway" will also remove the odd real consumer post ("used a coupon, love it"). They will also remove the brands' <i>own</i> giveaways. If you want to track Henkel's own paid influencer work, leave these out and build a separate campaign search.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="got2b">
+  <div class="wrap">
+    <h2>got2b and competitors: fix the keyword first</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">20,816 posts / 7 days</span><span class="tag">~16,500 are "suavecito"</span></p>
+        <p><b>Problem 1: the bare term <code>"Suavecito"</code>.</b> In Spanish it means "soft" or "gently". About 79% of this search's volume is non-hair Spanish posts, and much of it is explicit adult content. The same word turns up in posts about bedding, food and driving lessons. An AND NOT can't fix this. Change the main keyword list instead:</p>
+        <p><b>Problem 2: the bare term <code>"got 2b"</code></b> matches everyday phrases like "you've got 2B…" in politics and finance threads.</p>
+        <p><b>Promo noise in this search:</b> deal accounts posting Suavecito gift sets at Walmart, Kroger and Walgreens deals on Garnier Fructis and TRESemmé, Slickdeals posts about Amazon (got2b Glued), #AussiePartner and #WalmartPartner creators, a #sponsored Twitch stream with got2b, @trnd product-sampling posts, Italian promo pages ("invece di", "offerte"), and beauty-supply store sales. About 0.8% of posts match the generic promo terms. The generic block covers most of this. The lines on the right cover the rest.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>In the main keyword list: delete <code>"got 2b"</code> and <code>"Suavecito"</code>, and add</span><button class="copy" data-t="b1">Copy</button></div>
+          <pre id="b1">OR "got 2b glued" OR "got 2b hair" OR "got 2b gel" OR "got 2b spray" OR "Suavecito Original Hold" OR "Suavecito Firme" OR "Suavecito Firm Hold" OR "Suavecito matte"</pre>
+        </div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="b2">Copy</button></div>
+          <pre id="b2">AND NOT ("#AussiePartner" OR "#TRESemmePartner" OR "#GarnierPartner" OR "#got2bPartner" OR "#trnd" OR "@trnd" OR "gift set" OR "stocking fillers" OR "stocking stuffers" OR "penny sale" OR "beauty supply sale" OR "invece di" OR "offerte" OR "codice sconto" OR "concorso")</pre>
+        </div>
+        <p class="note">The existing qualified Suavecito terms ("Suavecito pomade", "Suavecito hair", etc.) stay in. Add <code>LANG("en")</code> only if Spanish-language reviews of the pomade aren't needed. See the setup fixes below.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="softscrub">
+  <div class="wrap">
+    <h2>Soft Scrub and competitors: press releases and "the pink stuff"</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">1,644 posts / 7 days</span><span class="tag">91 match promo terms (5.5%)</span></p>
+        <p><b>Syndicated investor news.</b> 2000 Flushes belongs to WD-40 Company. The "WD-40 Company Announces 2026 Annual Meeting of Stockholders" release was syndicated to dozens of local news and finance sites, and it made up 17 of the 28 most recent posts in the sample. Turning on <i>Exclude Syndicated Media Coverage</i> (currently <b>off</b>) plus the lines on the right removes it.</p>
+        <p><b>Generic "the pink stuff".</b> The bare phrase also matches people talking about other pink things (drinks, medicine, nostalgia threads). Tie it to cleaning context.</p>
+        <p><b>Promo noise:</b> Amazon deal accounts ("The Pink Stuff … for just $2.55! Sub&amp;Save + clip the coupon"), Spanish-language deal posts ("BAJO PRECIO … Link de la oferta"), Bar Keepers Friend bundle listings, and BuzzFeed-style shopping roundups that carry affiliate disclosures. The generic block catches the English ones.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>In the main keyword list: replace bare <code>"The Pink Stuff"</code> with</span><button class="copy" data-t="s1">Copy</button></div>
+          <pre id="s1">("The Pink Stuff" AND ("cleaner" OR "cleaning" OR "paste" OR "spray" OR "Stardrops" OR "stain" OR "grout" OR "oven" OR "sink" OR "bathtub" OR "scrub"))</pre>
+        </div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="s2">Copy</button></div>
+          <pre id="s2">AND NOT ("WD-40 Company" OR "WDFC" OR "annual meeting of stockholders" OR "Morgan Stanley" OR "oferta" OR "ofertas" OR "link de la oferta" OR "bajo precio" OR "cleaning bundle" OR "Everyday Bundle")</pre>
+        </div>
+        <p class="note">Keep the Bar Keepers Friend how-to articles (AOL, BHG, Yahoo). They're real category content, not promotion.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="snuggle">
+  <div class="wrap">
+    <h2>Snuggle and competitors: almost half the conversation is couponing</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">180 posts / 7 days</span><span class="tag">23 of 50 sampled are deals</span></p>
+        <p><b>The couponing economy.</b> Fabric softener is a staple in "deal scenario" posts: CVS ExtraBucks roll-overs, Publix BOGO, Dollar General's "$5 off $25", Family Dollar flash deals, the "98% rule", and stock-up hauls. On top of that, household-bundle resellers ("Bundles Galore", "Deluxe Household Essentials Bundles") and Amazon affiliate posts. Volume is low, so this noise skews sentiment and themes a lot.</p>
+        <p><b>Detergent leaking in.</b> <code>"Gain Original"</code> matches "GAIN ORIGINAL LIQUID DETERGENT" deals. <code>"Downy April Fresh"</code> matches "Tide PODS x Downy April Fresh" pods. The existing <code>"Gain detergent"</code> exclusion doesn't catch either.</p>
+        <p><b>Off-topic corporate news:</b> P&amp;G leadership stories and an unrelated 10-Q summary. The optional finance add-on handles these.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>In the main keyword list: swap the two loose terms for</span><button class="copy" data-t="n1">Copy</button></div>
+          <pre id="n1">"Gain Original fabric softener" OR "Gain Original dryer sheets" OR "Downy April Fresh fabric softener" OR "Downy April Fresh dryer sheets"</pre>
+        </div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="n2">Copy</button></div>
+          <pre id="n2">AND NOT ("Gain liquid detergent" OR "Gain Original liquid detergent" OR "Gain Flings" OR "Tide PODS" OR "98% rule" OR "CVS deal" OR "CVS deals" OR "Publix deals" OR "Dollar General deals" OR "Family Dollar deal" OR "stock-up day" OR "Bundles Galore" OR "household essentials bundle" OR "household bundle" OR "laundry bundle")</pre>
+        </div>
+        <p class="note">"Tide PODS" is safe to exclude here because this search tracks softeners and scent boosters, not detergent. Laundry "scent combo" creator posts ("Products used: …") were left in. Some are paid UGC, so review them after a week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="persil">
+  <div class="wrap">
+    <h2>Persil and competitors: two hashtags fill most of the search</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">4,645 posts / 7 days</span><span class="tag">3,196 have no laundry words</span><span class="tag">279 promo (6%)</span></p>
+        <p><b>Bare <code>"#Gain"</code> and <code>"#Tide"</code>.</b> About 69% of posts contain none of laundry, detergent, wash, pods, clothes, stain, scent or Persil. The first pages are X follow-trains ("GAIN ARIANA MUTUALS", replies to @AriMutualsGain), the K-pop idol Gain (#Gain #가인), #weightgain anime accounts, and #Tide_3D VR art. Not every one of the 3,196 is noise, but the sample was almost entirely off-topic.</p>
+        <p><b>Tide Pods jokes</b> ("how old are the kids that were eating tide pods?") also get through. The existing "challenge" exclusions miss them.</p>
+        <p><b>Promo noise:</b> the same couponing economy as Snuggle (Dollar General Saturday deals, Target stacked discounts, Publix BOGO, CVS hauls, Gain rebate round-ups), plus daily "Top 10 Amazon deals" lists and price-comparison tool promos.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>In the main keyword list: delete <code>"#Gain"</code> and <code>"#Tide"</code> (keep #TidePods and #GainFlings)</span></div>
+        </div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="p1">Copy</button></div>
+          <pre id="p1">AND NOT ("mutuals" OR "gain mutuals" OR "#weightgain" OR "#Tide_3D" OR "#가인" OR "eating tide pods" OR "eat tide pods" OR "ate tide pods" OR "eat a tide pod" OR "Amazon deals" OR "Target Circle" OR "after rebate" OR "Dollar General deal" OR "Publix BOGOs" OR "CVS haul")</pre>
+        </div>
+        <p class="note">Persil's own <code>"Persil Original"</code> and <code>"Gain Original"</code> stay. This search tracks detergent, so the Gain detergent deals that were noise in Snuggle are on-topic here. Only the coupon framing is removed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="schwarzkopf">
+  <div class="wrap">
+    <h2>Schwarzkopf and competitors: gifted creators and storefront links</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">2,163 posts / 7 days</span><span class="tag">247 promo (11%)</span></p>
+        <p><b>Paid and gifted creators.</b> This search's promo noise is mostly creators rather than coupon accounts: "gifted by Color Wow" and "#ad Gifted by…" posts, "everything linked in my Amazon storefront" routines, L'Oréal's #LorealistarME seeding programme, and holiday "favourite things" giveaways. The generic block now includes storefront terms.</p>
+        <p><b>Retail and trade promos:</b> Publix and Walgreens deals on OGX, a salon distributor's "Deal alert: Dream Coat 20% off", and Swedish retailer "12 days of haircare" advent posts.</p>
+        <p><b>Other noise:</b> market-research report listings ("IndexBox report on the global Styling Products market") and tag-dump posts that are only @-mentions of brands.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="k1">Copy</button></div>
+          <pre id="k1">AND NOT ("#LorealistarME" OR "Lorealistar" OR "linked in my storefront" OR "12 days of haircare" OR "favorite things giveaway" OR "SalonCentric" OR "#saloncentric" OR "IndexBox" OR "market report" OR "market size" OR "market research")</pre>
+        </div>
+        <p class="note">Keep Color Wow product names such as "Money Mist" and the "Money Makers" kit. That's why "money maker" was taken out of the generic block. Creator posts with no disclosure ("Love playing with new hair products!") can't be told apart from organic posts by keyword, so leave them in.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="dial">
+  <div class="wrap">
+    <h2>Dial and competitors: "Dial Gold" is a watch description</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">2,089 posts / 7 days</span><span class="tag">285 watch posts (14%)</span><span class="tag">262 promo (12.5%)</span></p>
+        <p><b>Watch listings.</b> <code>"Dial Gold"</code> matches "black dial, gold bracelet", "gold computer dial", "gold-tone dial". About 285 posts this week are vintage-watch sales, Reddit watch threads and Rolex or Seiko listings. Fix the keyword. The exclusions on the right catch the rest.</p>
+        <p><b>Promo noise:</b> CVS ExtraBucks walk-throughs ("Colgate, Softsoap &amp; Axe, 6 items for $5.58"), step-by-step "clip the digital coupons in the CVS app" threads, Dollar General 3-day sales, Spanish couponing ("A UN SUPER PRECIO… #cupones"), and Dr. Squatch gift-set promos.</p>
+        <p class="note">Exclude Syndicated Media Coverage is already on for this search, the only one where it is.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>In the main keyword list: replace <code>"Dial Gold"</code> with</span><button class="copy" data-t="d1">Copy</button></div>
+          <pre id="d1">"Dial Gold soap" OR "Dial Gold bar soap" OR "Dial Gold hand soap" OR "Dial Gold body wash" OR "Dial Gold antibacterial"</pre>
+        </div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="d2">Copy</button></div>
+          <pre id="d2">AND NOT ("wristwatch" OR "watch dial" OR "dress watch" OR "dive watch" OR "automatic watch" OR "quartz" OR "bezel" OR "chronograph" OR "Rolex" OR "Seiko" OR "Bulova" OR "Tudor" OR "gold-tone" OR "gold tone" OR "cupones" OR "super precio" OR "gift set")</pre>
+        </div>
+        <p class="note">Bare "watch" is left out on purpose. It would remove TikTok captions like "watch me use Dial soap".</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="all">
+  <div class="wrap">
+    <h2>all free clear and competitors: keep the press release, lose the deals</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">133 posts / 7 days</span><span class="tag">62 match promo terms</span></p>
+        <p class="callout"><b>Watch out: Henkel news looks like noise here.</b> Many of the 62 promo matches are copies of all®'s own Dec 2 release: the new preservative-free formula and "clear" as its 2027 Color of the Year, syndicated through PR Newswire. That's Henkel's own news. <b>Don't add the finance and press-release add-on to this search</b>; turn on syndication exclusion so it counts once.</p>
+        <p><b>Real promo noise:</b> Kroger and Dollar General haul posts, a Walgreens detergent deal, Publix dryer-sheet deals, and Russian- and Hebrew-language reseller posts (one is labelled "פרסום", meaning "advertisement").</p>
+        <p><b>Creator posts</b> beginning "As a mom, I'm always trying to be a little more intentional…" appear several times with identical wording. That looks like a paid brief, possibly Henkel's own. Check before excluding.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions (light: volume is small)</span><button class="copy" data-t="a1">Copy</button></div>
+          <pre id="a1">AND NOT ("Kroger haul" OR "haul & savings" OR "household savings" OR "great deal on laundry" OR "פרסום")</pre>
+        </div>
+        <p class="note">With only about 130 posts a week, every exclusion here moves the numbers. Use the generic block plus these lines, and set Language to English in reports rather than in the boolean.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="combat">
+  <div class="wrap">
+    <h2>Combat and competitors: clean already, so leave it light</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="tag">51 posts / 7 days</span><span class="tag">0 real promo</span></p>
+        <p><b>Almost no promo noise.</b> The feed is mostly genuine Reddit pest-control advice ("Terro ant bait has always resolved the issue within 48 hours", "Advion ant gel… makes the entire colony die"). The 6 posts that matched promo terms were real advice that happened to say "deal with" or "buy".</p>
+        <p><b>Small leaks:</b> "combat" used as a verb ("his purpose is to combat the ant…") and a Steam game listing.</p>
+        <p><b>Bigger question is coverage.</b> At about 50 posts a week, the search may be too narrow for share of voice. Every Combat term needs "roach" or "ant" right after "Combat". Consider adding "Combat Source Kill", "Combat bait stations" and "Combat Max" product lines.</p>
+      </div>
+      <div>
+        <div class="code">
+          <div class="bar"><span>Extra brand-specific exclusions</span><button class="copy" data-t="c1">Copy</button></div>
+          <pre id="c1">AND NOT ("to combat ant" OR "to combat ants" OR "combat the ant" OR "help combat" OR "wishlist" OR "on Steam")</pre>
+        </div>
+        <p class="note">The generic block is optional here. It removed nothing this week, but it's cheap insurance for deal seasons. Use the lite version if you want to keep the search short.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="setup">
+  <div class="wrap">
+    <h2>Setup fixes that do more than any boolean</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Fix</th><th>Where</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Turn on <b>Exclude Syndicated Media Coverage</b></td><td>Search › Topics, in every search except Dial (already on)</td><td>Collapses copies of the same press release, like the WD-40 investor release in Soft Scrub or all®'s own "clear" formula release, without losing the original story.</td></tr>
+          <tr><td>Use the <b>Language</b> facet or <code>LANG("en")</code></td><td>Search setup or dashboard filter</td><td>Italian, Spanish, Russian, Hebrew, Vietnamese and Chinese reseller and promo pages showed up across the searches. For US Hispanic insight on Suavitel or Suavecito, use the facet in reports rather than the boolean, so the Spanish data is still collected.</td></tr>
+          <tr><td>Hide <b>repeat deal accounts</b></td><td>Feed › trash the author, or an Authors filter on dashboards</td><td>Branded deal accounts post the same content every day, e.g. Price Errors Deals, BritDealz, Dealer Deals &amp; Discounts, Kroger Krazy, Peggie Saves, Shop Everyday Deals, I Heart Publix, Bundles Galore, La pagina delle Promozioni. The boolean matches what a post says, not who posted it.</td></tr>
+          <tr><td>Trash <b>SEO keyword-spam</b> posts</td><td>Feed › trash</td><td>One spam post listing thousands of search terms ("spray bottle … whole foods … got2b spray …") matches almost any brand. Booleans can't target these reliably.</td></tr>
+          <tr><td>Paste exclusions as <b>separate</b> AND NOT groups</td><td>Boolean editor</td><td>Keep each search's own homonym exclusions (Aussie dollar, Comet asteroid, method acting) in their group, and add the generic block as a second group. That makes later edits easier.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="testing">
+  <div class="wrap grid2">
+    <div>
+      <h2>Checking the results</h2>
+      <ul>
+        <li>After applying the changes, compare the last 7 days before and after. Expect got2b to drop by about 75–80% and Persil by over half. Dial, Schwarzkopf, Snuggle and Soft Scrub should drop by roughly 10–45%. Combat should barely change.</li>
+        <li>Read a sample of the posts that were removed (paste the generic block as a feed keyword filter) to check nothing relevant was lost, especially from "coupon", "giveaway" and "link in bio".</li>
+        <li>Revisit the brand-specific lines in a quieter month. They are based on one week of Black Friday and holiday data.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Good to know</h2>
+      <ul>
+        <li><b>Historic data:</b> everything uses AND, OR, AND NOT, quoted phrases and <code>SITE()</code>, so historic data stays available.</li>
+        <li><b>Search length:</b> with the changes, each search comes to about 3,700–5,400 characters. That's within the TRAC limit for searches built in the platform.</li>
+        <li><b>Need a hand?</b> Your Pulsar team is happy to help apply or fine-tune any of these.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap"><span>Prepared by Pulsar for Mediabrands US. Based on TRAC searches 224482, 224492, 224496, 224233, 224485, 224241, 222661 and 224490. Data window Nov 27 – Dec 3, 2026.</span><img src="data:image/png;base64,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" alt="Pulsar"></div></footer>
+
+<script>
+{
+const rows=[
+  {n:"got2b",s:"\"suavecito\" off-topic",v:16500,t:20816},
+  {n:"got2b",s:"promo terms",v:167,t:20816},
+  {n:"Soft Scrub",s:"promo terms",v:91,t:1644},
+  {n:"Soft Scrub",s:"WD-40 release, latest 28",v:17,t:28},
+  {n:"Snuggle",s:"deals, sample of 50",v:23,t:50},
+  {n:"Persil",s:"no laundry words",v:3196,t:4645},
+  {n:"Persil",s:"promo terms",v:279,t:4645},
+  {n:"Schwarzkopf",s:"promo terms",v:247,t:2163},
+  {n:"Dial",s:"watch listings",v:285,t:2089},
+  {n:"Dial",s:"promo terms",v:262,t:2089},
+  {n:"Combat",s:"real promo",v:0,t:51}
+];
+const el=document.getElementById('bars');
+el.innerHTML=rows.map(r=>{const p=r.v/r.t*100;const lbl=p<1?p.toFixed(1):Math.round(p);return '<div class="row"><div class="lab">'+r.n+'<small>'+r.s+'</small></div><div class="track"><div class="fill" style="width:'+Math.max(p,0.6)+'%"></div></div><div class="val">'+lbl+'%</div></div>'}).join('');
+document.querySelectorAll('button.copy').forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.t).textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied';b.classList.add('ok')}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.t));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press Ctrl/Cmd+C'}
+  setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},2200);
+}));
+}
+</script>
+</body>
+</html>
